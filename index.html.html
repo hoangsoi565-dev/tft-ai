@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><title>TFT AI Assistant 0.2</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--p:#151f34;--p2:#1c2943;--line:#30415f;--t:#eef3ff;--m:#a7b5d0;--a:#8b7cff;--g:#65d6a6;--y:#ffca78}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#29346d,#0b1020 48%);color:var(--t);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:780px;margin:auto;padding:18px 14px 110px}.head{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:.08em}.sub,.muted,small{color:var(--m)}.sub{font-size:11px;margin-top:4px}.tag{font-size:11px;color:var(--g);border:1px solid #356b5b;padding:6px 9px;border-radius:30px}
+h1{font-size:26px;margin:22px 0 7px}p{color:var(--m);line-height:1.5}.card{background:linear-gradient(145deg,#1b2942ee,#121b2eee);border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0}
+h2{font-size:16px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;color:var(--m);font-size:12px;margin:0 0 6px}input,select,textarea{width:100%;background:#0c1527;color:var(--t);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}textarea{min-height:72px;resize:vertical}
+button{border:0;border-radius:11px;padding:12px 14px;background:linear-gradient(100deg,#7567f4,#a16bfa);color:white;font-weight:800;font-size:14px}button.secondary{background:#263654;border:1px solid #405477}button:disabled{opacity:.45}
+.upload{display:block;text-align:center;border:1px dashed #65769a;padding:16px;border-radius:13px;background:#101a2c}.preview{display:none;width:100%;max-height:280px;object-fit:contain;margin-top:10px;border-radius:12px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.stat{padding:10px;background:#0e192b;border-radius:11px}.stat span{font-size:11px;color:var(--m)}.stat b{display:block;font-size:21px;margin-top:4px}
+.result{display:none}.result h3{font-size:14px;margin:14px 0 5px}.result p{margin:0;color:#e0e8f8}
+.floating{position:fixed;right:max(12px,calc((100vw - 760px)/2));bottom:16px;z-index:5;width:min(230px,calc(100vw - 28px));background:#17233beF;border:1px solid #6272a0;border-radius:16px;padding:11px;box-shadow:0 12px 40px #0009;backdrop-filter:blur(14px)}
+.floathead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}.floatbody{font-size:12px;color:#dce5f8;margin:7px 0;line-height:1.4}.floatbtn{width:100%;padding:9px;font-size:12px}.hidden{display:none!important}
+.note{font-size:11px;color:var(--m);border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+@media(max-width:440px){main{padding-left:11px;padding-right:11px}.card{padding:13px}.three{gap:6px}.stat{padding:8px}.stat b{font-size:18px}}
+</style></head>
+<body><main>
+<div class="head"><div><div class="brand">✦ TFT AI ASSISTANT</div><div class="sub">MOBILE TACTICAL COMPANION · BUILD 0.2</div></div><div class="tag">BETA</div></div>
+<h1>Phân tích trận đấu<br>và gợi ý chiến thuật</h1>
+<p>Bản thử nghiệm có bảng nhập dữ liệu tướng, trang bị, lõi nâng cấp và một bảng gợi ý nổi bên trong trang web.</p>
+
+<section class="card">
+<h2>01 · Ảnh chụp trận đấu</h2>
+<label class="upload" for="shot"><b>＋ Chọn ảnh màn hình ĐTCL</b><br><small>Chọn ảnh trong thư viện Ảnh hoặc Tệp</small></label>
+<input id="shot" type="file" accept="image/*" style="display:none">
+<img id="preview" class="preview" alt="Ảnh trận đấu">
+<p class="note">Ảnh hiện được xem trước. Bản web tĩnh này chưa có mô hình thị giác để tự nhận diện tướng/vật phẩm. Hãy điền thông tin bên dưới hoặc gửi ảnh vào cuộc trò chuyện để được hỗ trợ đọc ảnh.</p>
+</section>
+
+<section class="card">
+<h2>02 · Kinh tế và giai đoạn</h2>
+<div class="grid three">
+<div><label>Máu</label><input id="hp" type="number" min="1" max="100" placeholder="72"></div>
+<div><label>Vàng</label><input id="gold" type="number" min="0" max="100" placeholder="30"></div>
+<div><label>Cấp</label><input id="level" type="number" min="1" max="10" placeholder="6"></div>
+</div>
+<div class="grid" style="margin-top:10px">
+<div><label>Giai đoạn</label><select id="stage"><option value="">Chọn</option><option>2-1 đến 2-7</option><option>3-1 đến 3-7</option><option>4-1 đến 4-7</option><option>5-1 trở đi</option></select></div>
+<div><label>Máu đối thủ / thế trận</label><select id="board"><option value="unknown">Chưa rõ</option><option value="strong">Bàn cờ đang mạnh</option><option value="weak">Bàn cờ đang yếu / thua liên tục</option></select></div>
+</div>
+</section>
+
+<section class="card">
+<h2>03 · Tướng trên sân / hàng chờ</h2>
+<label>Nhập tên tướng, ngăn cách bằng dấu phẩy</label>
+<textarea id="units" placeholder="Ví dụ: tướng A, tướng B, tướng C..."></textarea>
+<div class="grid" style="margin-top:10px">
+<div><label>Tướng chủ lực dự kiến</label><input id="carry" placeholder="Tên tướng"></div>
+<div><label>Số tướng 2 sao (ước lượng)</label><input id="twostar" type="number" min="0" max="20" placeholder="2"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>04 · Trang bị</h2>
+<label>Trang bị đang có / đã ghép</label>
+<textarea id="items" placeholder="Ví dụ: Kiếm B.F., Cung Gỗ, Găng Đấu Tập..."></textarea>
+<label style="margin-top:10px">Tướng đang cầm trang bị</label>
+<input id="itemholder" placeholder="Tên tướng (nếu có)">
+</section>
+
+<section class="card">
+<h2>05 · Lõi nâng cấp</h2>
+<label>Nhập tên các lõi đã chọn</label>
+<textarea id="augments" placeholder="Tên lõi 1, tên lõi 2, tên lõi 3..."></textarea>
+</section>
+
+<section class="card">
+<h2>06 · Phân tích chiến thuật</h2>
+<label>Ưu tiên</label>
+<select id="goal"><option value="auto">AI đánh giá tổng thể</option><option value="stabilize">Ổn định đội hình / giữ máu</option><option value="economy">Giữ vàng / lấy lợi tức</option><option value="level">Tích tiền lên cấp</option><option value="roll">Roll tìm nâng cấp</option></select>
+<button id="analyze" style="width:100%;margin-top:12px">PHÂN TÍCH TRẬN ĐẤU</button>
+</section>
+
+<section class="card result" id="result" aria-live="polite">
+<h2>07 · Kết quả phân tích</h2>
+<div class="grid three"><div class="stat"><span>Máu</span><b id="rhp">—</b></div><div class="stat"><span>Vàng</span><b id="rgold">—</b></div><div class="stat"><span>Cấp</span><b id="rlevel">—</b></div></div>
+<h3>Hướng xử lý kinh tế</h3><p id="economy"></p>
+<h3>Đội hình và tướng</h3><p id="team"></p>
+<h3>Trang bị</h3><p id="gear"></p>
+<h3>Lõi nâng cấp</h3><p id="aug"></p>
+<h3>Việc cần làm tiếp</h3><p id="todo"></p>
+<div class="note">Các gợi ý là heuristic tổng quát dựa trên dữ liệu bạn nhập, không phải lời khuyên meta đã kiểm chứng cho từng bản cập nhật. Cần xác thực tên tướng, trang bị và lõi theo mùa hiện tại.</div>
+</section>
+<footer class="muted" style="text-align:center;font-size:11px;padding:12px">Không kết nối Riot · Không điều khiển game · Dữ liệu ở trong trình duyệt</footer>
+</main>
+
+<aside class="floating" id="float">
+<div class="floathead"><span>✦ GỢI Ý NHANH</span><button class="secondary" id="min" style="padding:3px 8px;flex:0">−</button></div>
+<div class="floatbody" id="floattext">Nhập chỉ số và nhấn “Phân tích trận đấu” để hiện gợi ý ở đây.</div>
+<button class="floatbtn" id="jump">MỞ KẾT QUẢ</button>
+</aside>
+<script>
+const $=id=>document.getElementById(id);
+$('shot').addEventListener('change',()=>{const f=$('shot').files?.[0];if(!f)return;$('preview').src=URL.createObjectURL(f);$('preview').style.display='block';});
+$('min').onclick=()=>{$('floattext').classList.toggle('hidden');$('jump').classList.toggle('hidden');};
+$('jump').onclick=()=>{$('result').scrollIntoView({behavior:'smooth',block:'start'});};
+$('analyze').onclick=()=>{
+ const hp=Number($('hp').value),gold=Number($('gold').value),level=Number($('level').value),stage=$('stage').value;
+ if(!hp||$('gold').value===''||!level||!stage){alert('Nhập máu, vàng, cấp và giai đoạn trước nhé.');return;}
+ const units=$('units').value.trim(),carry=$('carry').value.trim(),items=$('items').value.trim(),holder=$('itemholder').value.trim(),aug=$('augments').value.trim(),twostar=Number($('twostar').value||0),goal=$('goal').value,board=$('board').value;
+ let econ;
+ if(goal==='stabilize'||(goal==='auto'&&(hp<=40||board==='weak')))econ='Ưu tiên giữ máu và ổn định bàn cờ. Chỉ roll khi có mục tiêu nâng cấp cụ thể; tránh roll rải rác không có kế hoạch.';
+ else if(goal==='economy')econ='Ưu tiên giữ mốc lợi tức nếu bàn cờ vẫn đủ sức chống chịu. Theo dõi máu để không tích vàng quá lâu khi đang mất máu nhanh.';
+ else if(goal==='level')econ='Tính trước lượng vàng cần cho kinh nghiệm và chỉ lên cấp khi quân cờ thêm vào giúp tăng sức mạnh hoặc kích hoạt hệ quan trọng.';
+ else if(goal==='roll')econ='Xác định trước tướng cần tìm và ngưỡng vàng dừng. Không roll hết tiền nếu chưa biết đội hình sẽ hoàn thiện ra sao.';
+ else econ=gold>=50?'Bạn có từ 50 vàng: cân nhắc giữ lợi tức nếu bàn cờ đủ mạnh. Nếu máu tụt nhanh, chuyển sang ổn định.':'Đánh giá sức mạnh bàn cờ trước khi chọn tích vàng hay roll; tránh tiêu vàng không có mục tiêu.';
+ if(hp<=25)econ+=' Máu rất thấp: ưu tiên sống sót, không nên tham giữ lợi tức.';
+ let team=units?'Đã ghi nhận các tướng: '+units+'. Kiểm tra xem chúng có cùng hướng tộc/hệ và hỗ trợ chủ lực không.':'Chưa có danh sách tướng. Hãy nhập tướng trên sân và hàng chờ để đánh giá đội hình.';
+ team+=carry?' Chủ lực dự kiến: '+carry+'.':' Chưa xác định chủ lực; hãy chọn tướng có trang bị phù hợp và khả năng gây sát thương ổn định.';
+ team+=' Số tướng 2 sao ước lượng: '+twostar+'.';
+ let gear=items?'Trang bị đã nhập: '+items+'.':'Chưa nhập trang bị.';
+ gear+=holder?' Người đang cầm đồ: '+holder+'.':' Chưa ghi người cầm trang bị.';
+ gear+=' So sánh trang bị với vai trò chủ lực/chống chịu trước khi ghép thêm; tránh ghép vội nếu chưa rõ hướng đội hình.';
+ let aug=aug?'Lõi đã chọn: '+aug+'. Đánh giá xem lõi hỗ trợ kinh tế, chiến đấu hay một tộc/hệ cụ thể; ưu tiên lối chơi phù hợp với lõi.':'Chưa nhập lõi nâng cấp. Thêm tên lõi để cân nhắc hướng đội hình và nhịp độ trận.';
+ const todo='1) Kiểm tra cấp sao và sức mạnh bàn cờ. 2) Soi đối thủ gần nhất và điều chỉnh vị trí. 3) Xác định ngưỡng vàng cần giữ. 4) Chỉ roll/lên cấp khi có mục tiêu rõ ràng.';
+ $('rhp').textContent=hp;$('rgold').textContent=gold;$('rlevel').textContent=level;
+ $('economy').textContent=econ;$('team').textContent=team;$('gear').textContent=gear;$('aug').textContent=aug;$('todo').textContent=todo;
+ $('result').style.display='block';$('floattext').textContent=econ;$('result').scrollIntoView({behavior:'smooth',block:'start'});
+};
+</script></body></html>
